@@ -8,6 +8,10 @@ tilts, which way it faces, how much of the sky it can see, and where water colle
 as it runs off. Those four decide how much sun a seedling gets, how long the frost
 sits, how fast the rain leaves, and whether a spot is a gully or a spur.
 
+**Explore the site in 3D: https://jborevitz.github.io/pylidarterrain/avonside-3d/**
+
+[![3D view of the trails, creeks and pond sites at 845 Avonside](docs/avonside-3d/preview.jpg)](https://jborevitz.github.io/pylidarterrain/avonside-3d/)
+
 This package builds those layers from classified airborne LiDAR — the survey product
 councils and national mapping agencies already hold for much of the settled world,
 usually free. Ground returns are separated from vegetation, gridded to a bare-earth
@@ -234,6 +238,7 @@ machine route needs over the same descent.
 Designs, switchback detail sheets and findings are in [docs/trails.md](docs/trails.md). The router
 and the peg-out files (CSV and GPX) are in
 [examples/avonside_trails](examples/avonside_trails/).
+See them on the ground in the [3D viewer](https://jborevitz.github.io/pylidarterrain/avonside-3d/), under **Trails and ponds**.
 
 ## Methods
 
