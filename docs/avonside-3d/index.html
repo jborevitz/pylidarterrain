@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avonside 3D Model</title>
+<meta name="claude:search" content="Interactive 3D site model of a house and shed at 845 Avonside, placed on a drone survey of the building pad with the surrounding farm terrain, property boundary, trees, grass, creeks, contours, pond sites, bike and machine trails. Orbit, zoom, switch layers on and off, and move or turn the buildings.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>:root { color-scheme: light } *{box-sizing:border-box} body{margin:0} [hidden]{display:none!important}
+/* Layout: full-bleed 3D scene; layer panel top-left, position panel top-right, view buttons bottom-centre. */
+:root {
+  --bg: #e9eef2; --ground: #b9c2b4; --panel: rgba(250,251,252,.92); --line: #cfd6dc;
+  --fg: #1c2530; --muted: #5f6b78; --accent: #b4532a; --edge: #2a3038;
+  --font: Inter, system-ui, sans-serif; --display: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151b22; --ground: #2b332e; --panel: rgba(27,34,43,.92); --line: #364250;
+  --fg: #e7ecf1; --muted: #9aa7b4; --accent: #e08a5b; --edge: #0b0e12; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #151b22; --ground: #2b332e; --panel: rgba(27,34,43,.92); --line: #364250;
+  --fg: #e7ecf1; --muted: #9aa7b4; --accent: #e08a5b; --edge: #0b0e12; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); overflow: hidden; position: relative; }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#c:active { cursor: grabbing; }
+.panel { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; backdrop-filter: blur(6px); }
+#layers { top: 12px; left: max(16px, env(safe-area-inset-left, 0px)); width: 220px; max-height: calc(100% - 90px); display: flex; flex-direction: column; }
+#layers > button { all: unset; cursor: pointer; padding: 10px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#layers > button:focus-visible, .row:focus-within, #views button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#layers h1 { font: 600 14px var(--display); margin: 0; }
+#layers small { color: var(--muted); font-size: 13px; }
+#list { overflow-y: auto; padding: 0 6px 8px; display: flex; flex-direction: column; gap: 1px; border-top: 1px solid var(--line); padding-top: 6px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-size: 13px; cursor: pointer; border-radius: 4px; }
+.row:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.row input { margin: 0; accent-color: var(--accent); }
+.sw { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--line); flex: none; }
+#views { bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; max-width: calc(100% - 32px); }
+#views button { all: unset; cursor: pointer; font-size: 13px; font-weight: 500; padding: 7px 11px; border-radius: 5px; color: var(--muted); white-space: nowrap; }
+#views button:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+#status { top: 50%; left: 50%; transform: translate(-50%,-50%); padding: 14px 18px; font-size: 13px; }
+
+#list h2, #place h2 { font: 600 13px var(--display); margin: 8px 6px 2px; }
+#place { top: 12px; right: max(16px, env(safe-area-inset-right, 0px)); width: 270px; font-size: 13px; }
+#place summary { cursor: pointer; padding: 10px 12px; font: 600 14px var(--display); }
+#place .in { padding: 4px 12px 12px; display: grid; gap: 8px; border-top: 1px solid var(--line); }
+#place label { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; }
+#place output { color: var(--muted); font-variant-numeric: tabular-nums; }
+#place input { grid-column: 1 / -1; width: 100%; margin: 4px 0; accent-color: var(--accent); }
+#place p { margin: 0; color: var(--muted); line-height: 1.45; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btns button { font: 500 13px var(--font); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 7px 10px; cursor: pointer; }
+.btns button:hover { border-color: var(--accent); } .btns button:focus-visible, #place summary:focus-visible { outline: 2px solid var(--accent); }
+#views { overflow-x: auto; }
+#credit a { color: var(--fg); }
+#credit { margin: 8px 6px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+@media (max-width: 640px) { #layers { width: 158px; } #place { width: 170px; } #layers small { display: none; } #views button { padding: 9px 8px; } #views { left: 16px; right: 16px; transform: none; } }
+</style></head><body>
+<canvas id="c" aria-label="3D model of the house and shed on the site"></canvas>
+<div id="status" class="panel">Loading site…</div>
+<div id="layers" class="panel">
+  <button id="toggle" aria-expanded="true"><h1>845 Avonside</h1><small>Layers</small></button>
+  <div id="list"></div>
+</div>
+<details id="place" class="panel"><summary>Position buildings</summary><div class="in">
+  <label for="mE">East / west <output id="oE"></output><input id="mE" type="range" min="-40" max="40" step="0.25"></label>
+  <label for="mN">North / south <output id="oN"></output><input id="mN" type="range" min="-40" max="40" step="0.25"></label>
+  <label for="mR">Turn clockwise <output id="oR"></output><input id="mR" type="range" min="-180" max="180" step="1"></label>
+  <label for="mH">Raise / lower <output id="oH"></output><input id="mH" type="range" min="-0.6" max="0" step="0.05"></label>
+  <p id="where"></p>
+  <div class="btns"><button id="copy">Copy position</button><button id="reset">Reset</button></div>
+</div></details>
+<div id="views" class="panel">
+  <button data-v="ne">North-east</button><button data-v="w">Driveway</button><button data-v="top">Plan</button><button data-v="eye">Eye level</button><button data-v="trails">Trails and ponds</button><button data-v="farm">Whole farm</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineMaterial.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegments2.js"></script>
+<script>
+const STYLE = { // surface colour per layer, on by default?
+  'Mod_ Wall External': ['#e6e1d6', 1], 'Mod_ Roof': ['#565d66', 1], 'Mod_ Joinery': ['#3d4650', 1],
+  'Mod_ Deck': ['#a9805a', 1], 'Mod_ Awning': ['#7d868f', 1], 'Mod_ Fireplace': ['#8b5a44', 1],
+  'Mod_ Floor': ['#c9c4b8', 1], 'Mod_ Footings': ['#9a9a94', 1], 'Mod_ Plumbing': ['#8fa3b3', 1],
+  '000_ CLIENT SCOPE': ['#b7b09c', 1], 'Mod_ Wall Internal': ['#f1eee8', 1], 'Mod_ Ceiling': ['#f4f2ee', 1],
+  'Mod_ Furniture': ['#b99a6b', 1], 'Mod_ Fixtures & Fittings': ['#c5ccd2', 1], 'Mod_ Appliances': ['#aab1b8', 1],
+  '0': ['#a8b59a', 1]
+};
+const NAME = n => n.replace('Mod_ ', '').replace('000_ ', '').replace(/^0$/, 'Other').replace('CLIENT SCOPE', 'Client scope');
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const $ = id => document.getElementById(id);
+
+// Buildings on the site. Metres from the drone scan centre; pivot = middle of the footprint.
+// ground = pad level (scan heights less 1222). Owner's setting, 22 Dec 2026: house floor at most 0.6 m above the pad.
+const HOME = { pivotE: -10.008, pivotN: -10.034, modelE: -1.500, modelN: -4.179, ground: 0.899, floor: 0.6 };
+// Shed floor sits 0.5 m above the house floor. The architect drew its slab 0.8 m below, so the shell goes up 1.3 m;
+// its benches were drawn from house floor level, so they go up 0.5 m to stay on the slab.
+const SHED = { above: 0.5, shell: 1.3, bench: 0.5, south: -10500, benchLayers: ['Mod_ Joinery', '0'] };
+
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, 0.2, 8000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f80, 0.55));
+const sun = new THREE.DirectionalLight(0xfff4e0, 0.6); scene.add(sun, sun.target); // from the north-west
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05;
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220 });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x2a3038 });
+const house = new THREE.Group(), far = new THREE.Group(), near = new THREE.Group(); scene.add(house, far, near); // far: map labels; near: grass blades
+
+const fat = [], ghosts = [], minor = []; let need = true; const draw = () => { need = true; };
+function theme() {
+  scene.background = new THREE.Color(css('--bg')); scene.fog = new THREE.Fog(css('--bg'), 1500, 6000);
+  draw();
+}
+const target = new THREE.Vector3(HOME.pivotE, HOME.ground + 2, -HOME.pivotN);
+let theta = 2.45, phi = 1.12, radius = 72, groundAt = () => null;
+function place() {
+  const s = Math.sin(phi);
+  camera.position.set(target.x + radius * s * Math.sin(theta), target.y + radius * Math.cos(phi), target.z + radius * s * Math.cos(theta));
+  const g = groundAt(camera.position.x, -camera.position.z);
+  if (g !== null && camera.position.y < g + 1.6) camera.position.y = g + 1.6;
+  far.visible = radius > 170; near.visible = radius < 170; ghosts.forEach(g => { g.visible = radius > 170; }); minor.forEach(l => { l.visible = radius < 1500; });
+  camera.near = Math.max(0.1, radius / 150); camera.updateProjectionMatrix(); camera.lookAt(target);
+}
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fat.forEach(m => m.resolution.set(w, h)); draw();
+}
+function pan(dx, dy) {
+  const k = radius * 0.0015, r = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0), u = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+  target.addScaledVector(r, -dx * k).addScaledVector(u, dy * k);
+}
+const clampPhi = v => Math.max(0.02, Math.min(Math.PI / 2 - 0.01, v)), clampR = v => Math.max(2, Math.min(3500, v));
+const ptrs = new Map(); let pinch = 0;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); pinch = 0; });
+const up = e => { ptrs.delete(e.pointerId); pinch = 0; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) {
+    if (p.b === 2 || e.shiftKey) pan(dx, dy);
+    else { theta -= dx * 0.006; phi = clampPhi(phi - dy * 0.006); }
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch) radius = clampR(radius * pinch / d);
+    pinch = d; pan(dx / 2, dy / 2);
+  }
+  draw();
+});
+canvas.addEventListener('wheel', e => { e.preventDefault(); radius = clampR(radius * Math.exp(e.deltaY * 0.0012)); draw(); }, { passive: false });
+
+
+const VIEWS = { ne: [2.45, 1.12, 72], w: [-1.45, 1.25, 75], top: [0, 0.02, 95], eye: [2.75, 1.52, 34], trails: [0.25, 0.85, 820], farm: [0.35, 0.8, 1900] };
+$('views').addEventListener('click', e => {
+  const k = e.target.dataset.v, v = VIEWS[k]; if (!v) return;
+  [theta, phi, radius] = v;
+  if (k === 'farm') target.set(750, -120, 235); else if (k === 'trails') target.set(640, -160, 190); else target.set(house.userData.x, HOME.ground + 2, house.userData.z);
+  draw();
+});
+const tog = $('toggle'), list = $('list');
+tog.addEventListener('click', () => { list.hidden = !list.hidden; tog.setAttribute('aria-expanded', String(!list.hidden)); });
+if (innerWidth < 640) { list.hidden = true; tog.setAttribute('aria-expanded', 'false'); }
+function heading(t) { const h = document.createElement('h2'); h.textContent = t; list.appendChild(h); }
+let rowId = 0;
+function addRow(name, col, obj, on = true) {
+  const row = document.createElement('label'); row.className = 'row';
+  row.innerHTML = '<input type="checkbox"><span class="sw"></span><span></span>';
+  row.firstChild.id = 'layer-' + rowId++; row.firstChild.checked = obj.visible = on; row.children[1].style.background = col; row.lastChild.textContent = name;
+  row.firstChild.addEventListener('change', e => { obj.visible = e.target.checked; renderer.shadowMap.needsUpdate = true; draw(); });
+  list.appendChild(row);
+}
+
+// ---- position controls
+const KEY = 'avonside-position-2', ctl = { e: $('mE'), n: $('mN'), r: $('mR'), h: $('mH') };
+let pos = { e: 0, n: 0, r: 0, h: 0 }, origin = null;
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const k in pos) if (Number.isFinite(s[k])) pos[k] = s[k]; } catch (e) {}
+const sign = (v, a, b, u) => Math.abs(v) < 1e-9 ? '0 ' + u : Math.abs(v).toFixed(2) + ' ' + u + ' ' + (v > 0 ? a : b);
+function setPos() {
+  const a = pos.r * Math.PI / 180, E = HOME.pivotE + pos.e, N = HOME.pivotN + pos.n, c = Math.cos(a), s = Math.sin(a);
+  house.rotation.y = -a;
+  house.position.set(E - (HOME.modelE * c + HOME.modelN * s), HOME.ground + HOME.floor + pos.h, -(N - (-HOME.modelE * s + HOME.modelN * c)));
+  house.userData = { x: E, z: -N };
+  sun.target.position.set(E, HOME.ground, -N); sun.position.set(E - 45, HOME.ground + 75, -N - 60); renderer.shadowMap.needsUpdate = true;
+  for (const k in ctl) ctl[k].value = pos[k];
+  $('oE').textContent = sign(pos.e, 'east', 'west', 'm'); $('oN').textContent = sign(pos.n, 'north', 'south', 'm');
+  $('oR').textContent = pos.r + '°'; $('oH').textContent = sign(pos.h, 'up', 'down', 'm');
+  if (origin) $('where').textContent = 'Centre: E ' + (origin.e + E).toFixed(1) + ', N ' + (origin.n + N).toFixed(1) + ' (UTM 55S). House floor ' + (HOME.floor + pos.h).toFixed(2) + ' m above the pad, shed floor ' + (HOME.floor + SHED.above + pos.h).toFixed(2) + ' m.';
+  draw();
+}
+for (const k in ctl) ctl[k].addEventListener('input', () => { pos[k] = +ctl[k].value; setPos(); try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {} });
+$('reset').addEventListener('click', () => { pos = { e: 0, n: 0, r: 0, h: 0 }; try { localStorage.removeItem(KEY); } catch (e) {} setPos(); });
+$('copy').addEventListener('click', async () => {
+  const t = $('where').textContent + ' Turned ' + pos.r + '° clockwise. Moved ' + $('oE').textContent + ', ' + $('oN').textContent + '.';
+  try { await navigator.clipboard.writeText(t); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy position', 1500); }
+  catch (e) { getSelection().selectAllChildren($('where')); }
+});
+
+// ---- building
+// Earth under the shed so its raised slab does not float: 1 in 2 sides, my assumption.
+function shedFill() {
+  const x0 = -10.5, x1 = 7.5, z0 = 11.93, z1 = 19.93, top = 0.25, bot = -1.3, a = 0.6, b = a + 2 * (top - bot), P = [];
+  for (const [d, y] of [[a, top], [b, bot]]) P.push(x0 - d, y, z0 - d, x1 + d, y, z0 - d, x1 + d, y, z1 + d, x0 - d, y, z1 + d);
+  const I = [0, 2, 1, 0, 3, 2]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; I.push(i, j, i + 4, j, j + 4, i + 4); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ color: 0xa89a72, flatShading: true, shininess: 0, side: THREE.DoubleSide })); m.receiveShadow = m.castShadow = true;
+  house.add(m); addRow('Shed fill (assumed)', '#a89a72', m);
+}
+function buildHouse(data) {
+  const order = Object.keys(STYLE).filter(n => data.layers[n]).concat(Object.keys(data.layers).filter(n => !STYLE[n]));
+  heading('House and shed');
+  // DXF mm (x east, y north, z up) -> metres, y up
+  const conv = (a, n) => { const up = SHED.benchLayers.includes(n) ? SHED.bench : SHED.shell, o = new Float32Array(a.length); for (let k = 0; k < a.length; k += 3) { o[k] = a[k] / 1000; o[k + 1] = a[k + 2] / 1000 + (a[k + 1] < SHED.south ? up : 0); o[k + 2] = -a[k + 1] / 1000; } return o; };
+  shedFill();
+  order.forEach(n => {
+    const L = data.layers[n], col = (STYLE[n] || ['#bbbbbb'])[0], g = new THREE.Group(), p = new THREE.BufferAttribute(conv(L.v, n), 3);
+    if (L.t.length) {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', p); geo.setIndex(L.t);
+      const m = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: col, flatShading: true, shininess: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+      m.castShadow = m.receiveShadow = true; g.add(m);
+    }
+    for (const [v, idx] of [[p, L.e], [new THREE.BufferAttribute(conv(L.l, n), 3), null]]) {
+      if (idx ? !idx.length : !v.count) continue;
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', v); if (idx) lg.setIndex(idx); g.add(new THREE.LineSegments(lg, edgeMat));
+    }
+    house.add(g); addRow(NAME(n), col, g);
+  });
+}
+
+// ---- site
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), i16 = s => new Int16Array(bytes(s).buffer);
+function lerp(stops, t) { let i = 1; while (i < stops.length - 1 && t > stops[i][0]) i++; const [a, A] = stops[i - 1], [b, B] = stops[i], f = Math.max(0, Math.min(1, (t - a) / (b - a))); return A.map((v, k) => v + (B[k] - v) * f); }
+// The scan's photo is greyscale, so these tints are a guess at grass, straw and gravel.
+const GRASS = [[0, [42, 54, 30]], [70, [96, 112, 58]], [130, [150, 150, 94]], [200, [206, 194, 164]], [255, [240, 234, 220]]];
+const LEAF = [[0, [40, 54, 34]], [90, [92, 110, 70]], [255, [176, 186, 150]]];
+function tint(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), lut = Array.from({ length: 256 }, (_, i) => lerp(GRASS, i));
+  for (let i = 0; i < d.data.length; i += 4) { const t = lut[d.data[i]]; d.data[i] = t[0]; d.data[i + 1] = t[1]; d.data[i + 2] = t[2]; }
+  x.putImageData(d, 0, 0); return c;
+}
+function mesh(w, h, x0, y1, res, z, skip, uv) {
+  const P = new Float32Array(w * h * 3), U = uv && new Float32Array(w * h * 2), I = [];
+  for (let r = 0, k = 0; r < h; r++) for (let c = 0; c < w; c++, k++) {
+    P[3 * k] = x0 + c * res; P[3 * k + 1] = z(k); P[3 * k + 2] = -(y1 - r * res);
+    if (uv) { U[2 * k] = (c + .5) / w; U[2 * k + 1] = 1 - (r + .5) / h; }
+    if (r < h - 1 && c < w - 1 && !skip(k, k + 1, k + w, k + w + 1)) I.push(k, k + w, k + 1, k + 1, k + w, k + w + 1);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  g.setIndex(I); g.computeVertexNormals(); return g;
+}
+function buildSite(S, trees, img, farmImg) {
+  origin = { e: S.e0, n: S.n0 }; heading('Ground');
+  const G = S.ground, gz = i16(G.z), NO = -32768;
+  const tex = new THREE.CanvasTexture(tint(img)); tex.anisotropy = 8;
+  const gm = new THREE.Mesh(mesh(G.w, G.h, G.x0 + G.res / 2, G.y1 - G.res / 2, G.res, k => gz[k] === NO ? 0 : gz[k] / 100, (...q) => q.some(k => gz[k] === NO), true), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }));
+  gm.receiveShadow = true; scene.add(gm); addRow('Drone ground', '#9e9668', gm);
+  groundAt = (x, n) => { const c = Math.floor((x - G.x0) / G.res), r = Math.floor((G.y1 - n) / G.res), k = r * G.w + c; return c < 0 || r < 0 || c >= G.w || r >= G.h || gz[k] === NO ? null : gz[k] / 100; };
+  const xyz = i16(trees.xyz), grey = bytes(trees.grey), hh = bytes(trees.h), P = [[], []], C = [[], []];
+  for (let i = 0; i < trees.n; i++) {
+    const t = hh[i] > 25 ? 1 : 0, c = lerp(hh[i] > 12 ? LEAF : GRASS, grey[i]);
+    P[t].push(xyz[3 * i] / 100, xyz[3 * i + 2] / 100, -xyz[3 * i + 1] / 100); C[t].push(c[0] / 255, c[1] / 255, c[2] / 255);
+  }
+  const [low, tall] = [0, 1].map(t => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P[t], 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C[t], 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, vertexColors: true })); scene.add(p); return p; });
+  const ftex = new THREE.Texture(farmImg); ftex.needsUpdate = true; ftex.anisotropy = 8;
+  const F = S.farm, fz = i16(F.z), ins = bytes(F.inside);
+  const fm = new THREE.Mesh(mesh(F.w, F.h, F.x0, F.y1, F.res, k => fz[k] / 10 - 0.6, (...q) => q.every(k => ins[k]), true), new THREE.MeshLambertMaterial({ map: ftex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
+  scene.add(fm); addRow('Farm terrain', '#868c52', fm); addRow('Rocks and shrubs (scan)', '#d8cdb0', low);
+  heading('Vegetation'); return tall;
+}
+
+// ---- vegetation: one simple crown per tree. Farm trees come from 2018 LiDAR cells 5 m or taller, trees by the house from the drone scan.
+function buildVeg(T, G, tall) {
+  const d = i16(T.d), all = new THREE.Group(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const crown = new THREE.IcosahedronGeometry(1, 0), fine = new THREE.IcosahedronGeometry(1, 1), trunk = new THREE.CylinderGeometry(0.6, 1, 1, 5, 1, true); trunk.translate(0, 0.5, 0);
+  const put = (from, to, geo, parts, shadow) => {
+    const n = to - from, c = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ flatShading: true }), n * parts), t = new THREE.InstancedMesh(trunk, new THREE.MeshLambertMaterial({ color: 0x8d8371 }), n);
+    for (let i = from; i < to; i++) {
+      const j = i - from, x = d[4 * i] / 10, z = -d[4 * i + 1] / 10, y = d[4 * i + 2] / 10, h = d[4 * i + 3] / 10, r = 0.7 + h * 0.16;
+      M.compose(v.set(x, y - 0.3, z), q.identity(), sc.set(h * 0.02 + 0.05, h * 0.75, h * 0.02 + 0.05)); t.setMatrixAt(j, M);
+      for (let k = 0; k < parts; k++) {
+        const a = rnd(i + k * 7) * 6.283, o = parts > 1 ? r * 0.55 : 0, f = parts > 1 ? 0.72 : 1;
+        q.setFromAxisAngle(Y, a); M.compose(v.set(x + Math.cos(a) * o, y + h * (0.7 + (parts > 1 ? (rnd(i * 3 + k) - 0.5) * 0.28 : 0)), z + Math.sin(a) * o), q, sc.set(r * f, h * 0.3 * f, r * f)); c.setMatrixAt(j * parts + k, M);
+        c.setColorAt(j * parts + k, col.setHSL(0.23 + rnd(i * 5 + k) * 0.06, 0.2 + rnd(i * 11) * 0.12, 0.27 + rnd(i * 17 + k) * 0.13));
+      }
+    }
+    for (const m of [c, t]) { m.castShadow = shadow; m.frustumCulled = false; all.add(m); }
+  };
+  put(0, T.scan, fine, 5, true); put(T.scan, T.n, crown, 1, false);
+  scene.add(all); addRow('Trees', '#5f6f45', all); addRow('Raw tree points (scan)', '#4c6040', tall, false);
+  const g = i16(G.d), blade = new THREE.BufferGeometry(), P = [];
+  for (let k = 0; k < 5; k++) { const a = k * 1.257, c = Math.cos(a), s = Math.sin(a); P.push(-s * 0.05, 0, c * 0.05, s * 0.05, 0, -c * 0.05, c * 0.3, 1, s * 0.3); }
+  blade.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); blade.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+  const gm = new THREE.InstancedMesh(blade, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), G.n);
+  for (let i = 0; i < G.n; i++) {
+    const h = 0.12 + rnd(i) * 0.25; q.setFromAxisAngle(Y, rnd(i * 3) * 6.283); M.compose(v.set(g[3 * i] / 100, g[3 * i + 2] / 100 - 0.03, -g[3 * i + 1] / 100), q, sc.set(0.7 + rnd(i * 7) * 0.7, h, 0.7 + rnd(i * 7) * 0.7)); gm.setMatrixAt(i, M);
+    gm.setColorAt(i, col.setHSL(0.17 + rnd(i * 5) * 0.07, 0.34, 0.27 + rnd(i * 13) * 0.17));
+  }
+  gm.frustumCulled = false; const wrap = new THREE.Group(); wrap.add(gm); near.add(wrap); addRow('Grass by the house', '#98a052', wrap);
+}
+
+// ---- lines and labels. Widths are in screen pixels, so they stay readable at any zoom.
+function fatLines(paths, color, width, xray) {
+  const S = []; for (const p of paths) for (let i = 0; i + 5 < p.length; i += 3) S.push(p[i], p[i + 2], -p[i + 1], p[i + 3], p[i + 5], -p[i + 4]);
+  const g = new THREE.LineSegmentsGeometry(); g.setPositions(S); const grp = new THREE.Group();
+  for (const ghost of xray ? [true, false] : [false]) { // ghost pass shows the line faintly through trees and hills
+    const m = new THREE.LineMaterial({ color: new THREE.Color(color).getHex(), linewidth: ghost ? width * 0.7 : width, transparent: ghost, opacity: ghost ? 0.45 : 1, depthTest: !ghost, depthWrite: !ghost });
+    m.resolution.set(canvas.clientWidth, canvas.clientHeight); fat.push(m); const l = new THREE.LineSegments2(g, m); l.frustumCulled = false; l.renderOrder = ghost ? 2 : 3; grp.add(l); if (ghost) ghosts.push(l);
+  }
+  scene.add(grp); return grp;
+}
+function label(text, x, y, z, size = 0.024, bg = 'rgba(20,26,32,.82)', fg = '#fff') {
+  const c = document.createElement('canvas'), k = c.getContext('2d'), F = '600 34px Inter, system-ui, sans-serif'; k.font = F; c.width = Math.ceil(k.measureText(text).width) + 28; c.height = 50;
+  k.font = F; k.fillStyle = bg; k.fillRect(0, 0, c.width, c.height); k.fillStyle = fg; k.textBaseline = 'middle'; k.fillText(text, 14, 27);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), sizeAttenuation: false, depthTest: false })); s.center.set(0.5, -0.35); s.scale.set(size * c.width / c.height, size, 1); s.position.set(x, y, z); s.renderOrder = 9; return s;
+}
+function both(name, color, lines, labels, on = true) { if (labels.length > 5) minor.push(...labels); const g = new THREE.Group(); labels.forEach(l => g.add(l)); far.add(g); addRow(name, color, { set visible(v) { lines.visible = v; g.visible = v; } }, on); }
+const mid = p => { const i = Math.floor(p.length / 6) * 3; return [p[i], p[i + 2], -p[i + 1]]; }, longest = L => L.reduce((a, b) => b.length > a.length ? b : a, []);
+function buildLines(L) {
+  heading('Boundary, water and trails');
+  addRow('Property boundary', '#ff4b1f', fatLines(L.boundary, '#ff4b1f', 6, true));
+  both('Creeks', '#1f7fe0', fatLines(L.creeks.concat(L.jacob), '#1f7fe0', 3.5, true), [label("Jacob's Creek", ...mid(L.jacob[0]), 0.02, 'rgba(20,84,160,.9)')]);
+  const pg = new THREE.Group(), pl = []; scene.add(pg);
+  for (const q of L.points) {
+    const col = { pond: 0x2fa4ff, weir: 0xff9d2e, pump: 0x7a4cff }[q.kind], m = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 1.2, 28), new THREE.MeshLambertMaterial({ color: col })); m.position.set(q.p[0], q.p[2] + 0.8, -q.p[1]); pg.add(m); const t = label(q.name, q.p[0], q.p[2], -q.p[1]); if (q.name.startsWith('Eva')) t.renderOrder = 10; else if (q.kind !== 'pond') minor.push(t); pl.push(t);
+  }
+  both('Pond, pump and weir sites', '#2fa4ff', pg, pl);
+  const kind = k => L.trails.filter(t => t.kind === k).map(t => t.pts);
+  addRow('Mountain bike trail', '#e0218a', fatLines(kind('mtb'), '#e0218a', 4, true)); addRow('Machine-built trails', '#ffd21f', fatLines(kind('machine'), '#ffd21f', 3.5, true));
+  const w = c => L.working.filter(x => x.cls === c).flatMap(x => x.lines), wl = L.working.filter(x => x.lines.length).map(x => label(x.level + ' m', ...mid(longest(x.lines)), 0.017, 'rgba(14,90,44,.9)'));
+  const wg = new THREE.Group(); wg.add(fatLines(w('priority'), '#0f8a3c', 3.2), fatLines(w('secondary'), '#7fd69a', 2)); scene.add(wg); both('Working contours', '#0f8a3c', wg, wl);
+  const cg = new THREE.Group(); cg.add(fatLines(L.contours.filter(x => x.level % 50).flatMap(x => x.lines), '#5a4a30', 0.9), fatLines(L.contours.filter(x => x.level % 50 === 0).flatMap(x => x.lines), '#3d2f1a', 1.8)); scene.add(cg);
+  both('Contours, 10 m', '#5a4a30', cg, L.contours.filter(x => x.level % 50 === 0 && x.lines.length).map(x => label(x.level + ' m', ...mid(longest(x.lines)), 0.017, 'rgba(70,54,30,.85)')));
+  addRow('Contours by the house, 1 m', '#8a7550', fatLines(L.fine, '#6b5836', 1.2), false);
+}
+
+theme(); resize(); setPos();
+addEventListener('resize', resize);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+(function loop() { requestAnimationFrame(loop); if (need) { need = false; place(); renderer.render(scene, camera); } })();
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = f; });
+Promise.all([get('site.json'), get('trees.json'), pic('ground.jpg'), get('model.json'), pic('farm.jpg'), get('crowns.json'), get('grass.json'), get('lines.json')]).then(([s, t, i, m, f, cr, g, l]) => { const tall = buildSite(s, t, i, f); buildVeg(cr, g, tall); buildLines(l); buildHouse(m); setPos(); const c = document.createElement('p'); c.id = 'credit'; c.textContent = 'Tree cover, trails, creeks and contours derive from 2018 LiDAR, © State of New South Wales (Spatial Services). Wider terrain: Copernicus DEM GLO-30, ESA / Airbus. Contour heights are m AHD. Grass and tree colours are illustrative.'; const k = document.createElement('a'); k.href = 'https://github.com/jborevitz/pylidarterrain'; k.textContent = 'Data and methods on GitHub'; c.append(' ', k); list.appendChild(c);  $('status').hidden = true; })
+  .catch(e => { console.error(e); $('status').textContent = 'The site data could not be loaded. Reload the page to try again.'; });
+</script></body></html>
