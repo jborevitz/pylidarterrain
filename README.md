@@ -218,6 +218,23 @@ both steep and wet. Flow routing is D-infinity, implemented here - the package
 no longer depends on richdem, and [docs/methods.md](docs/methods.md) records
 where a routing assumption changes a siting decision and where it does not.
 
+### Access trails routed on the same surface
+
+![Machine-built trail network](docs/trails/avonside_trail_network.png)
+
+The main access down the steep spur south of Jacob's Creek, routed by least cost on the 3 m surface.
+The router caps the grade, charges for the cut needed to bench a tread into the hillside, and
+allows turning platforms only where the hillside is gentle enough to hold them.
+
+Built for a 1 t electric excavator, with a 1.2 m tread at up to 15% and 4.5 m landings, the network
+is ~3.1 km long with 54 landings and ~2,000 m³ of digging. A 30 cm mountain-bike singletrack at up to
+20% reaches Eva's pond in 1.3 km and 11 turns. It needs about a seventeenth of the digging that the
+machine route needs over the same descent.
+
+Designs, switchback detail sheets and findings are in [docs/trails.md](docs/trails.md). The router
+and the peg-out files (CSV and GPX) are in
+[examples/avonside_trails](examples/avonside_trails/).
+
 ## Methods
 
 The conventions this package enforces, the traps it exists to prevent, and what it
