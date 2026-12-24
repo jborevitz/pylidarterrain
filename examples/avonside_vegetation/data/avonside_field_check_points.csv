@@ -1,6 +1,6 @@
 id,type,satellite_class,easting,northing,elev_m,lon,lat,main_species_or_grass,second_species,shrub_species,shrub_cover_percent,annual_or_perennial,warm_or_cool_season,canopy_condition,notes
 T01,tree,North-facing dry woodland,655441.0,5966120.0,906.0,148.734229,-36.437564,,,,,,,,
-T02,tree,North-facing dry woodland,655191.0,5966150.0,956.0,148.731435,-36.437335,,,,,,,,
+T02,tree,North-facing dry woodland,655191.0,5966150.0,964.0,148.731435,-36.437335,,,,,,,,
 T03,tree,North-facing dry woodland,655361.0,5966180.0,932.0,148.733325,-36.437037,,,,,,,,
 T04,tree,Lower shrubby forest,655141.0,5966080.0,969.0,148.730891,-36.437973,,,,,,,,
 T05,tree,North-facing dry woodland,655151.0,5966250.0,983.0,148.730969,-36.43644,,,,,,,,
