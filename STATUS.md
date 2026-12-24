@@ -16,10 +16,11 @@ Last updated 24 December 2026.
 
 ## Decisions
 
-- The house interior is left out of the public model, because the page names the address.
+- The house interior is left out of the viewer. The full drawing, interior included, is in `data/house_model` at Justin's request (24 December).
 - Forest types have descriptive names until they are checked in the field.
 - House floor 0.6 m above the pad; shed floor 0.5 m above the house floor (Justin, 22 December). Trail design 1 is not shown, because design 2 superseded it.
 - Crown seeds are 3 m apart here, not the 5 m used for the dieback units, so the counts differ from `docs/methods.md`.
+- **Eva's pond is P981**, where the three creeks meet (Justin, 24 December). This answers the open question below. The trails and viewer here already use P981; the 962 m entry in the `pylandstore` water scheme table and figure needs correcting.
 
 ## Open questions for Justin
 
@@ -31,6 +32,7 @@ Last updated 24 December 2026.
 ## Where things are
 
 - Point clouds: `data/point_clouds` has the 2018 LiDAR clipped to the farm, and the drone scan thinned to 10 cm.
-- The full drone scan, the four full ELVIS tiles and the architect's DWG are not in the repository; Justin holds them.
+- House and shed drawing (DWG): `data/house_model`.
+- The full drone scan and the four full ELVIS tiles are not in the repository; Justin holds them.
 - Viewer build scripts: `examples/avonside_3d_viewer`.
 - Shared notes for all the landscape repos: https://github.com/jborevitz/jborevitz/blob/main/NOTES.md
