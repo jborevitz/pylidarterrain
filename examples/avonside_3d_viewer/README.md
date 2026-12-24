@@ -7,5 +7,5 @@ A record of the scripts that wrote the files in [docs/avonside-3d](../../docs/av
 3. `build.py`: LiDAR ground, contours, creeks, trails, crowns, grass and the farm texture.
 
 They are not a one-command pipeline. `SITE/`, `VIEWER/`, `REPOS/` and `CACHE/` stand for folders on the
-machine that ran them and need changing first. The LiDAR and a thinned
-drone scan are in [data/point_clouds](../../data/point_clouds/); `prep.py` used the full drone scan. `inputs/` holds the traced lines, so step 2 need not be repeated.
+machine that ran them and need changing first. The drone scan and the ELVIS tiles are not in this
+repository. `inputs/` holds the traced lines, so step 2 need not be repeated.
