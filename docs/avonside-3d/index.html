@@ -273,7 +273,8 @@ function buildVeg(T, G, tall) {
   const d = i16(T.d), all = new THREE.Group(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
   const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
   const crown = new THREE.IcosahedronGeometry(1, 0), fine = new THREE.IcosahedronGeometry(1, 1), trunk = new THREE.CylinderGeometry(0.6, 1, 1, 5, 1, true); trunk.translate(0, 0.5, 0);
-  const put = (from, to, geo, parts, shadow) => {
+  const TYPES = [['Tall moist forest', '#1f6f5c'], ['North-facing dry woodland with blackthorn', '#d9902f'], ['Lower shrubby forest', '#7a5ba8'], ['Trees not classed', '#7d8a63']], recolor = [];
+  const put = (from, to, geo, parts, shadow, type, into) => {
     const n = to - from, c = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ flatShading: true }), n * parts), t = new THREE.InstancedMesh(trunk, new THREE.MeshLambertMaterial({ color: 0x8d8371 }), n);
     for (let i = from; i < to; i++) {
       const j = i - from, x = d[6 * i] / 10, z = -d[6 * i + 1] / 10, y = d[6 * i + 2] / 10, h = d[6 * i + 3] / 10, r = d[6 * i + 4] / 10, b = d[6 * i + 5] / 10, H = (h - b) / 2; // height and crown radius are measured; crown base is capped at 45% of height, since sparse returns read it too high
@@ -282,13 +283,18 @@ function buildVeg(T, G, tall) {
         // lobes sit inside the measured crown: radius r, from base b to top h
         const a = (k + rnd(i)) * 6.283 / parts, up = k === 0 ? 0.3 : (rnd(i * 3 + k) - 0.6) * 0.5;
         q.setFromAxisAngle(Y, a); M.compose(v.set(x + Math.cos(a) * r * 0.4, y + b + H + up * H, z + Math.sin(a) * r * 0.4), q, sc.set(r * 0.62, H * 0.7, r * 0.62)); c.setMatrixAt(j * parts + k, M);
-        c.setColorAt(j * parts + k, col.setHSL(0.23 + rnd(i * 5 + k) * 0.06, 0.2 + rnd(i * 11) * 0.12, 0.27 + rnd(i * 17 + k) * 0.13));
       }
     }
-    for (const m of [c, t]) { m.castShadow = shadow; m.frustumCulled = false; all.add(m); }
+    const paint = byType => { for (let i = from; i < to; i++) for (let k = 0; k < parts; k++) {
+      if (byType) col.set(TYPES[type][1]).multiplyScalar(0.75 + rnd(i * 17 + k) * 0.4); else col.setHSL(0.23 + rnd(i * 5 + k) * 0.06, 0.2 + rnd(i * 11) * 0.12, 0.27 + rnd(i * 17 + k) * 0.13);
+      c.setColorAt((i - from) * parts + k, col);
+    } c.instanceColor.needsUpdate = true; };
+    paint(true); recolor.push(paint);
+    for (const m of [c, t]) { m.castShadow = shadow; m.frustumCulled = false; into.add(m); }
   };
-  put(0, T.scan, fine, 6, true); put(T.scan, T.n, crown, 4, false);
-  scene.add(all); addRow('Tree crowns (LiDAR 2018)', '#5f6f45', all); addRow('Raw tree points (scan)', '#4c6040', tall, false);
+  const byType = TYPES.map(() => new THREE.Group()); byType.forEach(g => all.add(g));
+  for (const g of T.groups) { const t = g.type < 0 ? 3 : g.type; put(g.start, g.end, g.near ? fine : crown, g.near ? 6 : 4, g.near, t, byType[t]); }
+  scene.add(all); addRow('Colour trees by type', 'transparent', { set visible(v) { recolor.forEach(f => f(v)); } }); TYPES.forEach(([n, c], i) => addRow(n, c, byType[i])); addRow('Raw tree points (scan)', '#4c6040', tall, false);
   const g = i16(G.d), blade = new THREE.BufferGeometry(), P = [];
   for (let k = 0; k < 5; k++) { const a = k * 1.257, c = Math.cos(a), s = Math.sin(a); P.push(-s * 0.05, 0, c * 0.05, s * 0.05, 0, -c * 0.05, c * 0.3, 1, s * 0.3); }
   blade.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); blade.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
@@ -342,6 +348,6 @@ new MutationObserver(theme).observe(document.documentElement, { attributes: true
 (function loop() { requestAnimationFrame(loop); if (need) { need = false; place(); renderer.render(scene, camera); } })();
 const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = f; });
-Promise.all([get('site.json'), get('trees.json'), pic('ground.jpg'), get('model.json'), pic('farm.jpg'), get('crowns.json'), get('grass.json'), get('lines.json')]).then(([s, t, i, m, f, cr, g, l]) => { const tall = buildSite(s, t, i, f); buildVeg(cr, g, tall); buildLines(l); buildHouse(m); setPos(); const c = document.createElement('p'); c.id = 'credit'; c.textContent = 'Farm terrain, contours and tree crowns are measured from 2018 LiDAR, © State of New South Wales (Spatial Services). In dense forest one crown can be several trees. Contour heights are m AHD. Tree and grass colours are illustrative.'; const k = document.createElement('a'); k.href = 'https://github.com/jborevitz/pylidarterrain'; k.textContent = 'Data and methods on GitHub'; c.append(' ', k); list.appendChild(c);  $('status').hidden = true; })
+Promise.all([get('site.json'), get('trees.json'), pic('ground.jpg'), get('model.json'), pic('farm.jpg'), get('crowns.json'), get('grass.json'), get('lines.json')]).then(([s, t, i, m, f, cr, g, l]) => { const tall = buildSite(s, t, i, f); buildVeg(cr, g, tall); buildLines(l); buildHouse(m); setPos(); const c = document.createElement('p'); c.id = 'credit'; c.textContent = 'Farm terrain, contours and tree crowns are measured from 2018 LiDAR, © State of New South Wales (Spatial Services). In dense forest one crown can be several trees. Forest types are groups by Sentinel-2 colour, 2017 to 2026 (contains modified Copernicus Sentinel data), not confirmed species. Blackthorn (Bursaria spinosa) is the owner\'s field observation. Contour heights are m AHD. Tree and grass colours are illustrative.'; const k = document.createElement('a'); k.href = 'https://github.com/jborevitz/pylidarterrain'; k.textContent = 'Data and methods on GitHub'; c.append(' ', k); list.appendChild(c);  $('status').hidden = true; })
   .catch(e => { console.error(e); $('status').textContent = 'The site data could not be loaded. Reload the page to try again.'; });
 </script></body></html>
