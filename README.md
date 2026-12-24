@@ -12,6 +12,8 @@ sits, how fast the rain leaves, and whether a spot is a gully or a spur.
 
 [![3D view of the trails, creeks and pond sites at 845 Avonside](docs/avonside-3d/preview.jpg)](https://jborevitz.github.io/pylidarterrain/avonside-3d/)
 
+Trees are coloured by forest type; see [trees and forest types](examples/avonside_vegetation/) and [STATUS.md](STATUS.md).
+
 This package builds those layers from classified airborne LiDAR — the survey product
 councils and national mapping agencies already hold for much of the settled world,
 usually free. Ground returns are separated from vegetation, gridded to a bare-earth
