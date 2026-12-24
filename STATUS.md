@@ -23,12 +23,13 @@ Last updated 24 December 2026.
 - Red stringybark (*Eucalyptus macrorhyncha*) over blackthorn in the north-facing woodland is Justin's field observation (24 December). The type keeps its descriptive name until the check points are visited.
 - Check point T02 had its height corrected from 956 to 964 m; LiDAR ground at the nearest crowns is 964 to 967 m.
 - Crown seeds are 3 m apart here, not the 5 m used for the dieback units, so the counts differ from `docs/methods.md`.
-- **Eva's pond is P981**, where the three creeks meet (Justin, 24 December). The trails and viewer here already use P981 (654656 E, 5966384 N). The `pylandstore` water scheme still puts the pond at 962.3 m, with a 5 m dam and 85.8 ha of catchment. That matches the P962 pump site 137 m away, so its table and figure need recalculating for P981.
+- **Eva's pond is P981**, where the three creeks meet (Justin, 24 December). The trails and viewer here already use P981 (654656 E, 5966384 N). The `pylandstore` water scheme table and figure were recalculated for P981 on 24 December: bed 980.7 m, 1596 m³ behind a 5 m dam, 46.4 ha of catchment. They had used the P962 pump site, 137 m away.
 
 ## Open questions for Justin
 
 - **Pad levels.** The 2026 drone scan domes in elevation, so the clearances shown at the pad are not reliable.
 - What is the shrub layer in the lower forest?
+- **Eva's pond wall.** The third creek joins about 10 m below the P981 point, so should the wall go there instead? Numbers are in `STATUS.md` in `pylandstore`.
 
 ## Where things are
 
