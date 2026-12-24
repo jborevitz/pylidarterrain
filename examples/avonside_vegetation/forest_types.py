@@ -10,8 +10,7 @@
 4. A crown gets a type only where alternate growing years give the same answer.
 
 The types are spectral groups, not species. Needs laspy[lazrs], rasterio, scikit-learn,
-scikit-image, pandas. The four ELVIS tiles (Berridale201802, 652/654 E, 5964/5966 N) are not
-in this repository; download them from elevation.fsdf.org.au.
+scikit-image, pandas. The LiDAR, clipped to the farm, is in data/point_clouds.
 """
 import argparse, glob, json, os, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor

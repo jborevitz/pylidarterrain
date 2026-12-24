@@ -30,6 +30,7 @@ Last updated 24 December 2026.
 
 ## Where things are
 
-- Drone scan, the four ELVIS LiDAR tiles and the architect's DWG are not in the repository; Justin holds them.
+- Point clouds: `data/point_clouds` has the 2018 LiDAR clipped to the farm, and the drone scan thinned to 10 cm.
+- The full drone scan, the four full ELVIS tiles and the architect's DWG are not in the repository; Justin holds them.
 - Viewer build scripts: `examples/avonside_3d_viewer`.
 - Shared notes for all the landscape repos: https://github.com/jborevitz/jborevitz/blob/main/NOTES.md
