@@ -15,7 +15,7 @@ Slope direction was not an input.
 
 - Alternate growing years give nearly the same three groups (adjusted Rand index 0.86).
 - It is not only shade. In December and January, under matched light, the dry woodland is still less green and drier.
-- Justin reports blackthorn (*Bursaria spinosa*) as common in the north-facing woodland. The LiDAR cannot identify it.
+- Justin reports red stringybark (*Eucalyptus macrorhyncha*) growing over blackthorn (*Bursaria spinosa*) in the north-facing woodland (24 December 2026). The LiDAR cannot identify either, and the check points there have not been visited yet.
 
 ## What this does not show
 
