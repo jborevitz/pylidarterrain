@@ -1,9 +1,10 @@
 # Status
 
-Last updated 24 December 2026.
+Last updated 29 December 2026.
 
 ## Done
 
+- **1 m ground model** (`data/dem`), from the 2018 LiDAR and the December 2026 drone ground, with Jacob's Creek sections, possible crossings and leaky-weir sites. Used by the forest track design in `solarbike`.
 - **3D viewer** at https://jborevitz.github.io/pylidarterrain/avonside-3d/ : LiDAR ground, measured crowns coloured by forest type, trails, creeks, contours, pond sites, house and shed exterior. Files in `docs/avonside-3d`.
 - **Tree crowns and forest types**: `examples/avonside_vegetation`, with one script that reproduces the table.
 - **Field check points in the viewer**: two layers, trees (T) and grass (G), off until switched on. Made by `examples/avonside_3d_viewer/check_points.py`.
