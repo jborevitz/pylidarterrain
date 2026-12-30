@@ -224,6 +224,13 @@ both steep and wet. Flow routing is D-infinity, implemented here - the package
 no longer depends on richdem, and [docs/methods.md](docs/methods.md) records
 where a routing assumption changes a siting decision and where it does not.
 
+### 1 m ground model and Jacob's Creek
+
+![Crossings and weir sites](docs/creek/jacobs_creek_crossings.png)
+
+A 1 m ground model joins the 2018 LiDAR to the December 2026 drone ground, with creek sections, nine possible crossings
+and ten leaky-weir sites. Files, accuracy and limits: [data/dem](data/dem/README.md).
+
 ### Access trails routed on the same surface
 
 ![Machine-built trail network](docs/trails/avonside_trail_network.png)
