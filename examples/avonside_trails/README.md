@@ -29,6 +29,17 @@ Find each landing with GPS. Then set the legs between landings with a clinometer
 - `data/design2_paths.npz` and `data/design2_smoothed.npz` hold the design 2 routes as grid-cell
   paths and as smoothed lines. They are used for that comparison and for the background of the map.
 
+## Running on the 1 m ground model
+
+`trail_routing.py` now takes any cell size. Steps between nodes stay 3 to 6.7 m, so grades and turns mean the same thing. It needs the DEM as an npz (`z`, `e0`, `n1`, `res`) and the title's long sides:
+
+```bash
+export AVONSIDE_DEM=dem_1m.npz AVONSIDE_TITLE=data/title_lines.npz
+python route_on_dem.py out.npz      # bike trail, and one 1.2 m machine line
+```
+
+Check, 29 December 2026: at 3 m the bike trail comes out at 11 turns and about 80 m3, as published; at 1 m it is the same. **`design3_mtb.py` still needs the old 3 m inputs and the version of `trail_routing.py` before this change**, because its comparison route is stored as 3 m cell numbers.
+
 ## Running it
 
 The DEM and title mask are not in the repository. Build the DEM with `pylidarterrain.build_dem` and
